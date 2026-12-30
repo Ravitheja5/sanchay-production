@@ -27,7 +27,10 @@ import {
 } from 'lucide-react';
 
 export default function App() {
-  const MAX_HUNDIS = 6;
+const MAX_HUNDIS = 6;
+const HOST_EMAIL = (import.meta.env.VITE_HOST_EMAIL || 'ravitejagoud96036@gmail.com').toLowerCase();
+const SUPERPROFILE_URL = import.meta.env.VITE_SUPERPROFILE_PAYMENT_URL || '';
+const TEST_UPI_ID = import.meta.env.VITE_TEST_UPI_ID || '';
 
   const formatExactDateTime = (dateInput = new Date()) => {
     const dateObj = dateInput instanceof Date ? dateInput : new Date(dateInput);
@@ -136,7 +139,8 @@ export default function App() {
   const [activeInfoModal, setActiveInfoModal] = useState(null);
 
   const activeHundi = hundis.find((h) => h.id === activeHundiId) || hundis[0] || null;
-  const isAtMaxHundis = hundis.length >= MAX_HUNDIS;
+const isAtMaxHundis = hundis.length >= MAX_HUNDIS;
+const isHost = userEmail && userEmail.toLowerCase() === HOST_EMAIL;
 
   const triggerToast = (msg) => {
     setToast(msg);
@@ -312,7 +316,11 @@ export default function App() {
     if (!consentChecked || !amt || amt < 100) return;
     const noteText = depositNote.trim() || 'Manual UPI deposit completed';
     try {
-      await txAPI.deposit({ hundiId: activeHundi.id, amount: amt, note: noteText });
+  if (TEST_UPI_ID) {
+    const upiUrl = upi://pay?pa=&pn=&am=&cu=INR&tn=;
+    window.location.href = upiUrl;
+  }
+  await txAPI.deposit({ hundiId: activeHundi.id, amount: amt, note: noteText });
       const exactTimestamp = formatExactDateTime(new Date());
       setHundis((prev) =>
         prev.map((h) =>
@@ -378,7 +386,10 @@ export default function App() {
       return;
     }
     try {
-      const res = await hundiAPI.create({
+  if (!isHost && SUPERPROFILE_URL) {
+    window.open(SUPERPROFILE_URL, '_blank', 'noopener,noreferrer');
+  }
+  const res = await hundiAPI.create({
         name: cleaned,
         lockMonths: setupLockMonths,
       });
@@ -958,7 +969,7 @@ export default function App() {
                               <Pencil className="w-3.5 h-3.5" />
                             </button>
                           </div>
-                          <p className="text-[11px] text-[#64748B]">Founding Account</p>
+                          <p className="text-[11px] text-[#64748B]">{isHost ? "Host Account (Testing Mode)" : "Founding Account"}</p>
                         </div>
                       </div>
                       <span className="inline-flex items-center gap-1 text-[10px] font-bold bg-[#ECFDF5] text-[#059669] px-2.5 py-1 rounded-full shrink-0">
@@ -1361,4 +1372,5 @@ export default function App() {
     </div>
   );
 }
+
 
