@@ -1,4 +1,5 @@
 ﻿const express = require("express");
+const crypto = require("crypto");
 const { createClient } = require("@supabase/supabase-js");
 
 const router = express.Router();
@@ -23,7 +24,7 @@ router.post("/superprofile-webhook", async (req, res) => {
     const normalizedEmail = email.trim().toLowerCase();
 
     const { data: user, error: userError } = await supabase
-      .from("users")
+      .from("User")
       .select("id, email")
       .ilike("email", normalizedEmail)
       .single();
@@ -35,9 +36,9 @@ router.post("/superprofile-webhook", async (req, res) => {
     }
 
     const { count, error: countError } = await supabase
-      .from("hundis")
+      .from("Hundi")
       .select("*", { count: "exact", head: true })
-      .eq("user_id", user.id);
+      .eq("userId", user.id);
 
     if (countError) throw countError;
     if (count >= 6) {
@@ -48,19 +49,20 @@ router.post("/superprofile-webhook", async (req, res) => {
     const monthsMap = { "6mo": 6, "1yr": 12, "2yr": 24, "3yr": 36, "6yr": 72 };
     const lockMonths = monthsMap[plan.toLowerCase()] || 12;
 
-    const maturityDate = new Date();
+    const now = new Date();
+    const maturityDate = new Date(now);
     maturityDate.setMonth(maturityDate.getMonth() + lockMonths);
 
     const { data: newHundi, error: insertError } = await supabase
-      .from("hundis")
+      .from("Hundi")
       .insert([
         {
-          user_id: user.id,
-          goal_name: defaultName,
-          lock_months: lockMonths,
-          maturity_date: maturityDate.toISOString(),
-          is_paid: true,
-          status: "active",
+          id: crypto.randomUUID(),
+          userId: user.id,
+          title: defaultName,
+          lockMonths: lockMonths,
+          maturityDate: maturityDate.toISOString(),
+          updatedAt: now.toISOString(),
         },
       ])
       .select()
