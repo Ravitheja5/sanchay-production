@@ -4,6 +4,7 @@ const helmet = require("helmet");
 const morgan = require("morgan");
 const env = require("./config/env");
 const apiRoutes = require("./routes");
+const paymentRoutes = require("./routes/payments");
 const { errorHandler } = require("./middlewares/error.middleware");
 
 const app = express();
@@ -28,6 +29,7 @@ app.get("/health", (_req, res) => {
 });
 
 // Versioned API routes
+app.use("/api/v1/payments", paymentRoutes);
 app.use("/api/v1", apiRoutes);
 
 // 404 handler
