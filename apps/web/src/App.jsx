@@ -468,18 +468,13 @@ export default function App() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#0F172A] via-[#1E293B] to-[#0F172A] flex items-center justify-center p-4 sm:p-8 font-sans antialiased text-[#0F172A]">
-      <div className="relative w-full max-w-[390px] h-[812px] bg-[#F4F6FB] rounded-[44px] shadow-[0_30px_90px_rgba(37,99,235,0.28)] border-[10px] border-[#0F172A] overflow-hidden flex flex-col">
-        {/* Top Status Bar */}
-        <div className="flex items-center justify-between px-7 pt-4 pb-2 text-[11px] font-semibold text-[#0F172A] shrink-0">
-          <span>9:41</span>
-          <div className="w-24 h-5 bg-[#0F172A] rounded-full" />
-          <span className="tracking-tight">5G</span>
-        </div>
+    <div className="min-h-[100dvh] bg-[#F4F6FB] flex justify-center font-sans antialiased text-[#0F172A]">
+      <div className="relative w-full max-w-md md:max-w-lg min-h-[100dvh] bg-[#F4F6FB] md:bg-white md:shadow-sm md:border-x md:border-[#E2E8F0] flex flex-col">
+
 
         {/* Toast Notification */}
         {toast && (
-          <div className="absolute top-14 left-1/2 -translate-x-1/2 z-50 bg-[#0F172A] text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap border border-white/10">
+          <div className="fixed top-5 left-1/2 -translate-x-1/2 z-50 bg-[#0F172A] text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap border border-white/10">
             <CheckCircle2 className="w-3.5 h-3.5 text-[#34D399]" />
             <span>{toast}</span>
           </div>
@@ -1104,7 +1099,7 @@ export default function App() {
 
         {/* Bottom Navigation Bar */}
         {isAuthenticated && (
-          <div className="absolute bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-[#E2E8F0] px-4 py-3 flex items-center justify-around shrink-0">
+          <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md md:max-w-lg bg-white/95 backdrop-blur border-t border-[#E2E8F0] px-4 py-3 flex items-center justify-around z-30">
             {[
               { id: 'home', label: 'Home', icon: ShieldCheck },
               { id: 'goal', label: 'New', icon: Plus },
@@ -1131,8 +1126,8 @@ export default function App() {
 
         {/* PRE-PAYMENT INFORMED CONSENT MODAL */}
         {showConsentModal && (
-          <div className="absolute inset-0 z-40 bg-black/40 backdrop-blur-sm flex items-end">
-            <div className="w-full bg-white rounded-t-[32px] p-6 space-y-4 shadow-2xl">
+          <div className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm flex items-end sm:items-center justify-center">
+            <div className="w-full max-w-md md:max-w-lg bg-white rounded-t-[32px] sm:rounded-[32px] p-6 space-y-4 shadow-2xl">
               <div className="flex items-center justify-between">
                 <h3 className="text-base font-bold text-[#143D30]">Where does your money go?</h3>
                 <button
@@ -1223,8 +1218,8 @@ export default function App() {
 
         {/* FUND DETAILS SHEET */}
         {showFundDetails && (
-          <div className="absolute inset-0 z-40 bg-black/40 backdrop-blur-sm flex items-end">
-            <div className="w-full bg-white rounded-t-[32px] p-6 space-y-4 shadow-2xl">
+          <div className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm flex items-end sm:items-center justify-center">
+            <div className="w-full max-w-md md:max-w-lg bg-white rounded-t-[32px] sm:rounded-[32px] p-6 space-y-4 shadow-2xl">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <button onClick={() => setShowFundDetails(false)} className="p-1 text-[#6B7280]">
@@ -1245,8 +1240,8 @@ export default function App() {
 
         {/* BANK ACCOUNT MODAL */}
         {showBankModal && (
-          <div className="absolute inset-0 z-40 bg-black/40 backdrop-blur-sm flex items-end">
-            <div className="w-full bg-white rounded-t-[32px] p-6 space-y-4 shadow-2xl">
+          <div className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm flex items-end sm:items-center justify-center">
+            <div className="w-full max-w-md md:max-w-lg bg-white rounded-t-[32px] sm:rounded-[32px] p-6 space-y-4 shadow-2xl">
               <div className="flex items-center justify-between">
                 <h3 className="text-base font-bold text-[#143D30]">Add Withdrawal Bank Account</h3>
                 <button onClick={() => setShowBankModal(false)} className="p-1 text-[#6B7280]"><X className="w-5 h-5" /></button>
@@ -1269,8 +1264,8 @@ export default function App() {
 
         {/* EDIT PROFILE MODAL */}
         {showEditProfileModal && (
-          <div className="absolute inset-0 z-40 bg-black/40 backdrop-blur-sm flex items-end">
-            <div className="w-full bg-white rounded-t-[32px] p-6 space-y-4 shadow-2xl">
+          <div className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm flex items-end sm:items-center justify-center">
+            <div className="w-full max-w-md md:max-w-lg bg-white rounded-t-[32px] sm:rounded-[32px] p-6 space-y-4 shadow-2xl">
               <div className="flex items-center justify-between">
                 <h3 className="text-base font-bold text-[#143D30]">Edit Profile</h3>
                 <button type="button" onClick={() => setShowEditProfileModal(false)} className="p-1 text-[#6B7280]"><X className="w-5 h-5" /></button>
@@ -1284,8 +1279,8 @@ export default function App() {
 
         {/* DELETE ACCOUNT MODAL (EN / TE / HI) */}
         {showDeleteModal && (
-          <div className="absolute inset-0 z-40 bg-black/40 backdrop-blur-sm flex items-end">
-            <div className="w-full bg-white rounded-t-[32px] p-6 space-y-3.5 shadow-2xl max-h-[85%] overflow-y-auto">
+          <div className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm flex items-end sm:items-center justify-center">
+            <div className="w-full max-w-md md:max-w-lg bg-white rounded-t-[32px] sm:rounded-[32px] p-6 space-y-3.5 shadow-2xl max-h-[85%] overflow-y-auto">
               <div className="flex items-center justify-between">
                 <h3 className="text-base font-bold text-red-600">Delete Account &amp; Data?</h3>
                 <button type="button" onClick={() => setShowDeleteModal(false)} className="p-1 text-[#64748B]"><X className="w-5 h-5" /></button>
@@ -1323,8 +1318,8 @@ export default function App() {
 
         {/* PRIVACY, TERMS & HELP MODALS */}
         {activeInfoModal && (
-          <div className="absolute inset-0 z-40 bg-black/40 backdrop-blur-sm flex items-end">
-            <div className="w-full bg-white rounded-t-[32px] p-6 space-y-4 shadow-2xl max-h-[82%] flex flex-col">
+          <div className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm flex items-end sm:items-center justify-center">
+            <div className="w-full max-w-md md:max-w-lg bg-white rounded-t-[32px] sm:rounded-[32px] p-6 space-y-4 shadow-2xl max-h-[82%] flex flex-col">
               <div className="flex items-center justify-between shrink-0">
                 <h3 className="text-base font-bold text-[#0F172A]">
                   {activeInfoModal === 'privacy' && 'Privacy Policy & Data Consent'}
@@ -1366,3 +1361,4 @@ export default function App() {
     </div>
   );
 }
+
