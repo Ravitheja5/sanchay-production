@@ -386,7 +386,7 @@ const isHost = userEmail && userEmail.toLowerCase() === HOST_EMAIL;
       return;
     }
     try {
-  if (!isHost && SUPERPROFILE_URL) {
+  const hasPaidParam = new URLSearchParams(window.location.search).get("paid") === "true"; if (!isHost && !hasPaidParam && SUPERPROFILE_URL) {
     window.open(SUPERPROFILE_URL, '_blank', 'noopener,noreferrer');
   }
   const res = await hundiAPI.create({
@@ -1372,6 +1372,7 @@ const isHost = userEmail && userEmail.toLowerCase() === HOST_EMAIL;
     </div>
   );
 }
+
 
 
 
