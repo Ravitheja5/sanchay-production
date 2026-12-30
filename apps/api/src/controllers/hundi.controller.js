@@ -1,0 +1,125 @@
+﻿const { z } = require("zod");
+const prisma = require("../config/db");
+
+const createHundiSchema = z.object({
+  title: z.string().min(2).max(60),
+  goalAmount: z.number().positive().optional(),
+  lockMonths: z.number().int().min(1).max(72).default(12),
+});
+
+async function listHundis(req, res, next) {
+  try {
+    if (!req.user) {
+      return res.status(404).json({ success: false, message: "User not synced yet" });
+    }
+
+    const hundis = await prisma.hundi.findMany({
+      where: { userId: req.user.id },
+      orderBy: { createdAt: "desc" },
+      include: {
+        _count: { select: { transactions: true } },
+      },
+    });
+
+    res.status(200).json({ success: true, data: hundis });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function createHundi(req, res, next) {
+  try {
+    if (!req.user) {
+      return res.status(404).json({ success: false, message: "User not synced yet" });
+    }
+
+    const parsed = createHundiSchema.parse(req.body);
+    const maturityDate = new Date();
+    maturityDate.setMonth(maturityDate.getMonth() + parsed.lockMonths);
+
+    const hundi = await prisma.hundi.create({
+      data: {
+        userId: req.user.id,
+        title: parsed.title,
+        goalAmount: parsed.goalAmount,
+        lockMonths: parsed.lockMonths,
+        maturityDate,
+        status: "SEALED",
+      },
+    });
+
+    res.status(201).json({ success: true, data: hundi });
+  } catch (err) {
+    if (err instanceof z.ZodError) {
+      return res.status(400).json({ success: false, message: "Invalid Hundi data", errors: err.errors });
+    }
+    next(err);
+  }
+}
+
+async function startBreakGlass(req, res, next) {
+  try {
+    if (!req.user) {
+      return res.status(404).json({ success: false, message: "User not synced yet" });
+    }
+
+    const hundi = await prisma.hundi.findFirst({
+      where: { id: req.params.id, userId: req.user.id },
+    });
+    if (!hundi) {
+      return res.status(404).json({ success: false, message: "Hundi not found" });
+    }
+    if (hundi.status !== "SEALED") {
+      return res.status(400).json({ success: false, message: `Cannot start break-glass when status is ${hundi.status}` });
+    }
+
+    const updated = await prisma.hundi.update({
+      where: { id: hundi.id },
+      data: {
+        status: "COOLING_OFF",
+        breakGlassStartedAt: new Date(), // 72-hour cooling-off timer starts now
+      },
+    });
+
+    res.status(200).json({
+      success: true,
+      message: "72-hour Break-Glass cooling-off period started.",
+      data: updated,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function cancelBreakGlass(req, res, next) {
+  try {
+    if (!req.user) {
+      return res.status(404).json({ success: false, message: "User not synced yet" });
+    }
+
+    const hundi = await prisma.hundi.findFirst({
+      where: { id: req.params.id, userId: req.user.id },
+    });
+    if (!hundi) {
+      return res.status(404).json({ success: false, message: "Hundi not found" });
+    }
+
+    const updated = await prisma.hundi.update({
+      where: { id: hundi.id },
+      data: {
+        status: "SEALED",
+        breakGlassStartedAt: null,
+      },
+    });
+
+    res.status(200).json({
+      success: true,
+      message: "Break-Glass cancelled. Your Hundi is sealed again!",
+      data: updated,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = { listHundis, createHundi, startBreakGlass, cancelBreakGlass };
