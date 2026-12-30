@@ -317,7 +317,7 @@ const isHost = userEmail && userEmail.toLowerCase() === HOST_EMAIL;
     const noteText = depositNote.trim() || 'Manual UPI deposit completed';
     try {
   if (TEST_UPI_ID) {
-    const upiUrl = upi://pay?pa=&pn=&am=&cu=INR&tn=;
+    const upiUrl = "upi://pay?pa=" + encodeURIComponent(TEST_UPI_ID) + "&pn=" + encodeURIComponent("Sanchay Test") + "&am=" + amt.toFixed(2) + "&cu=INR&tn=" + encodeURIComponent(noteText);
     window.location.href = upiUrl;
   }
   await txAPI.deposit({ hundiId: activeHundi.id, amount: amt, note: noteText });
@@ -1372,6 +1372,7 @@ const isHost = userEmail && userEmail.toLowerCase() === HOST_EMAIL;
     </div>
   );
 }
+
 
 
 
