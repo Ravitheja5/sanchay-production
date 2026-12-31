@@ -9,7 +9,7 @@ async function requireAuth(req, res, next) {
     }
 
     const token = authHeader.split(" ")[1];
-    if (!admin.apps.length) {
+    if (!admin?.apps?.length) {
       return res.status(503).json({
         success: false,
         message: "Firebase Admin is not configured on the server",
@@ -29,7 +29,7 @@ async function requireAuth(req, res, next) {
   } catch (err) {
     return res.status(401).json({
       success: false,
-      message: "Invalid or expired authentication token", debug: err.message,
+      message: "Invalid or expired authentication token",
     });
   }
 }
