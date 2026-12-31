@@ -16,7 +16,7 @@ router.post("/superprofile-webhook", async (req, res) => {
       return res.status(401).json({ error: "Unauthorized webhook request" });
     }
 
-    const { email, plan = "1yr" } = req.body;
+    const { email, plan = "6mo" } = req.body;
     if (!email) {
       return res.status(400).json({ error: "Buyer email is required" });
     }
@@ -45,9 +45,10 @@ router.post("/superprofile-webhook", async (req, res) => {
       return res.status(400).json({ error: "Max 6 Hundis limit reached" });
     }
 
-    const defaultName = `H${(count || 0) + 1}`;
-    const monthsMap = { "6mo": 6, "1yr": 12, "2yr": 24, "3yr": 36, "6yr": 72 };
-    const lockMonths = monthsMap[plan.toLowerCase()] || 12;
+    const durationLabel = lockMonths === 6 ? "6 Months" : `${lockMonths / 12} Years`;
+    const defaultName = count === 0 ? `${durationLabel} Hundi` : `${durationLabel} Hundi ${count + 1}`;
+    const monthsMap = { "6mo": 6, "2yr": 24, "3yr": 36, "6yr": 72 };
+    const lockMonths = monthsMap[plan.toLowerCase()] || 6;
 
     const now = new Date();
     const maturityDate = new Date(now);

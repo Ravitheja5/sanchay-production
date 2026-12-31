@@ -4,7 +4,7 @@ const prisma = require("../config/db");
 const createHundiSchema = z.object({
   title: z.string().min(2).max(60),
   goalAmount: z.number().positive().optional(),
-  lockMonths: z.number().int().min(1).max(72).default(12),
+  lockMonths: z.number().int().min(1).max(72).default(6),
 });
 
 async function listHundis(req, res, next) {

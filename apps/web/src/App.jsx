@@ -384,6 +384,10 @@ const isHost = userEmail && userEmail.toLowerCase() === HOST_EMAIL;
     const sameDurationCount = hundis.filter((h) => Number(h.lockMonths) === Number(setupLockMonths)).length;
     const defaultName = sameDurationCount === 0 ? `${durationLabel} Hundi` : `${durationLabel} Hundi ${sameDurationCount + 1}`;
     const cleaned = setupGoalName.trim() || defaultName;
+    if (cleaned.length < 2) {
+      triggerToast("Goal name must be at least 2 characters");
+      return;
+    }
     try {
   const PAYMENT_LINKS = {
       6: "https://superprofile.bio/vp/sanchay-founding-pass",
@@ -397,7 +401,7 @@ const isHost = userEmail && userEmail.toLowerCase() === HOST_EMAIL;
       window.open(targetPaymentUrl, "_blank", "noopener,noreferrer");
     }
   const res = await hundiAPI.create({
-        name: cleaned,
+        title: cleaned,
         lockMonths: setupLockMonths,
       });
       const created = res.data?.hundi || res.data?.data || res.data;

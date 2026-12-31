@@ -9,7 +9,8 @@ async function handleSuperProfile(req, res, next) {
       return res.status(401).json({ success: false, message: "Invalid webhook secret" });
     }
 
-    const email = req.body?.customer_email || req.body?.email;
+    const rawEmail = req.body?.customer_email || req.body?.email;
+    const email = typeof rawEmail === "string" ? rawEmail.trim().toLowerCase() : "";
     const orderId = req.body?.order_id || req.body?.payment_id || null;
 
     if (!email) {
