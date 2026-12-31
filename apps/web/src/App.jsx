@@ -398,7 +398,8 @@ const isHost = userEmail && userEmail.toLowerCase() === HOST_EMAIL;
     const hasPaidParam = new URLSearchParams(window.location.search).get("paid") === "true";
     const targetPaymentUrl = PAYMENT_LINKS[setupLockMonths] || SUPERPROFILE_URL;
     if (!isHost && !hasPaidParam && targetPaymentUrl) {
-      window.open(targetPaymentUrl, "_blank", "noopener,noreferrer");
+      window.location.href = targetPaymentUrl;
+      return;
     }
   const res = await hundiAPI.create({
         title: cleaned,

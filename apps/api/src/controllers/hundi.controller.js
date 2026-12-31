@@ -32,6 +32,12 @@ async function createHundi(req, res, next) {
     if (!req.user) {
       return res.status(404).json({ success: false, message: "User not synced yet" });
     }
+    if (!req.user.isPaid) {
+      return res.status(402).json({
+        success: false,
+        message: "Active subscription pass required to create a Hundi.",
+      });
+    }
 
     const existingCount = await prisma.hundi.count({
       where: { userId: req.user.id },
