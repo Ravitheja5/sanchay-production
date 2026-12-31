@@ -124,7 +124,7 @@ router.post("/create-order", async (req, res) => {
     });
   } catch (err) {
     console.error("Razorpay Create Order Error:", err);
-    return res.status(500).json({ success: false, message: err.message || "Could not create order" });
+    return res.status(500).json({ success: false, message: (err.error && err.error.description) || err.message || "Could not create order" });
   }
 });
 
