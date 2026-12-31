@@ -1,5 +1,6 @@
-﻿const express = require("express");
+const express = require("express");
 const crypto = require("crypto");
+const Razorpay = require("razorpay");
 const { createClient } = require("@supabase/supabase-js");
 
 const router = express.Router();
@@ -9,6 +10,20 @@ const supabase = createClient(
   process.env.SUPABASE_SERVICE_ROLE_KEY
 );
 
+const razorpay = new Razorpay({
+  key_id: process.env.RAZORPAY_KEY_ID,
+  key_secret: process.env.RAZORPAY_KEY_SECRET,
+});
+
+// Server-side source of truth for pricing (in paise)
+const PRICE_MAP_PAISE = {
+  6: 49900,    // Rs. 499
+  24: 149900,  // Rs. 1,499
+  36: 199900,  // Rs. 1,999
+  72: 299900,  // Rs. 2,999
+};
+
+// Keep existing SuperProfile webhook intact (bug fixed: lockMonths declared before use)
 router.post("/superprofile-webhook", async (req, res) => {
   try {
     const secret = req.headers["x-webhook-secret"];
@@ -45,10 +60,10 @@ router.post("/superprofile-webhook", async (req, res) => {
       return res.status(400).json({ error: "Max 6 Hundis limit reached" });
     }
 
-    const durationLabel = lockMonths === 6 ? "6 Months" : `${lockMonths / 12} Years`;
-    const defaultName = count === 0 ? `${durationLabel} Hundi` : `${durationLabel} Hundi ${count + 1}`;
     const monthsMap = { "6mo": 6, "2yr": 24, "3yr": 36, "6yr": 72 };
     const lockMonths = monthsMap[plan.toLowerCase()] || 6;
+    const durationLabel = lockMonths === 6 ? "6 Months" : `${lockMonths / 12} Years`;
+    const defaultName = count === 0 ? `${durationLabel} Hundi` : `${durationLabel} Hundi ${count + 1}`;
 
     const now = new Date();
     const maturityDate = new Date(now);
@@ -79,6 +94,123 @@ router.post("/superprofile-webhook", async (req, res) => {
   } catch (err) {
     console.error("SuperProfile Webhook Error:", err);
     return res.status(500).json({ error: err.message });
+  }
+});
+
+// Razorpay Step 1: Create Order
+router.post("/create-order", async (req, res) => {
+  try {
+    const { lockMonths = 6 } = req.body;
+    const months = Number(lockMonths);
+    const amount = PRICE_MAP_PAISE[months];
+
+    if (!amount) {
+      return res.status(400).json({ success: false, message: "Invalid plan duration" });
+    }
+
+    const order = await razorpay.orders.create({
+      amount,
+      currency: "INR",
+      receipt: `sanchay_${Date.now()}`,
+      notes: { lockMonths: String(months) },
+    });
+
+    return res.status(200).json({
+      success: true,
+      order_id: order.id,
+      amount: order.amount,
+      currency: order.currency,
+      key_id: process.env.RAZORPAY_KEY_ID,
+    });
+  } catch (err) {
+    console.error("Razorpay Create Order Error:", err);
+    return res.status(500).json({ success: false, message: err.message || "Could not create order" });
+  }
+});
+
+// Razorpay Step 2: Verify Signature + Unlock isPaid + Create Hundi
+router.post("/verify", async (req, res) => {
+  try {
+    const {
+      razorpay_order_id,
+      razorpay_payment_id,
+      razorpay_signature,
+      email,
+      title,
+      lockMonths = 6,
+    } = req.body;
+
+    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature || !email) {
+      return res.status(400).json({ success: false, message: "Missing payment verification fields" });
+    }
+
+    const expectedSignature = crypto
+      .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
+      .update(`${razorpay_order_id}|${razorpay_payment_id}`)
+      .digest("hex");
+
+    if (expectedSignature !== razorpay_signature) {
+      return res.status(400).json({ success: false, message: "Invalid payment signature" });
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+    const { data: user, error: userError } = await supabase
+      .from("User")
+      .select("id, email")
+      .ilike("email", normalizedEmail)
+      .single();
+
+    if (userError || !user) {
+      return res.status(404).json({ success: false, message: "User not found" });
+    }
+
+    const { count, error: countError } = await supabase
+      .from("Hundi")
+      .select("*", { count: "exact", head: true })
+      .eq("userId", user.id);
+
+    if (countError) throw countError;
+    if (count >= 6) {
+      return res.status(400).json({ success: false, message: "Maximum 6 Hundis limit reached" });
+    }
+
+    // Mark user as paid
+    await supabase.from("User").update({ isPaid: true }).eq("id", user.id);
+
+    const months = PRICE_MAP_PAISE[Number(lockMonths)] ? Number(lockMonths) : 6;
+    const durationLabel = months === 6 ? "6 Months" : `${months / 12} Years`;
+    const defaultName = count === 0 ? `${durationLabel} Hundi` : `${durationLabel} Hundi ${count + 1}`;
+    const finalTitle = (title && title.trim().length >= 2) ? title.trim() : defaultName;
+
+    const now = new Date();
+    const maturityDate = new Date(now);
+    maturityDate.setMonth(maturityDate.getMonth() + months);
+
+    const { data: newHundi, error: insertError } = await supabase
+      .from("Hundi")
+      .insert([
+        {
+          id: crypto.randomUUID(),
+          userId: user.id,
+          title: finalTitle,
+          lockMonths: months,
+          maturityDate: maturityDate.toISOString(),
+          updatedAt: now.toISOString(),
+        },
+      ])
+      .select()
+      .single();
+
+    if (insertError) throw insertError;
+
+    return res.status(200).json({
+      success: true,
+      message: `"${finalTitle}" unlocked & created!`,
+      hundi: newHundi,
+    });
+  } catch (err) {
+    console.error("Razorpay Verify Error:", err);
+    return res.status(500).json({ success: false, message: err.message || "Verification failed" });
   }
 });
 

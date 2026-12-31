@@ -389,16 +389,65 @@ const isHost = userEmail && userEmail.toLowerCase() === HOST_EMAIL;
       return;
     }
     try {
-  const PAYMENT_LINKS = {
-      6: "https://superprofile.bio/vp/sanchay-founding-pass",
-      24: "https://superprofile.bio/vp/product-6b35e181a6da830007418191",
-      36: "https://superprofile.bio/vp/product-6b35e18628d2f00007751d02",
-      72: "https://superprofile.bio/vp/product-6b35e189a6da8300074184b6",
-    };
-    const hasPaidParam = new URLSearchParams(window.location.search).get("paid") === "true";
-    const targetPaymentUrl = PAYMENT_LINKS[setupLockMonths] || SUPERPROFILE_URL;
-    if (!isHost && !hasPaidParam && targetPaymentUrl) {
-      window.location.href = targetPaymentUrl;
+    if (!isHost) {
+      const apiBase = import.meta.env.VITE_API_URL || "https://sanchay-api-9vfn.onrender.com/api/v1";
+      const orderRes = await fetch(`${apiBase}/payments/create-order`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lockMonths: setupLockMonths }),
+      });
+      const orderData = await orderRes.json();
+      if (!orderData.success) {
+        triggerToast(orderData.message || "Could not start payment");
+        return;
+      }
+
+      const options = {
+        key: orderData.key_id || import.meta.env.VITE_RAZORPAY_KEY_ID,
+        amount: orderData.amount,
+        currency: orderData.currency || "INR",
+        name: "Sanchay",
+        description: `${durationLabel} Discipline Pass`,
+        order_id: orderData.order_id,
+        prefill: { email: userEmail || "" },
+        theme: { color: "#0F172A" },
+        handler: async function (response) {
+          try {
+            const verifyRes = await fetch(`${apiBase}/payments/verify`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature,
+                email: userEmail,
+                title: cleaned,
+                lockMonths: setupLockMonths,
+              }),
+            });
+            const verifyData = await verifyRes.json();
+            if (!verifyData.success) {
+              triggerToast(verifyData.message || "Payment verification failed");
+              return;
+            }
+            const newHundi = normalizeHundi(verifyData.hundi);
+            setHundis((prev) => [...prev, newHundi]);
+            setActiveHundiId(newHundi.id);
+            setSetupGoalName("");
+            setActiveTab("home");
+            triggerToast(`"${newHundi.title || cleaned}" unlocked & sealed!`);
+          } catch (verifyErr) {
+            triggerToast("Verification error. Contact support.");
+          }
+        },
+      };
+
+      if (!window.Razorpay) {
+        triggerToast("Payment gateway failed to load. Please refresh.");
+        return;
+      }
+      const rzp = new window.Razorpay(options);
+      rzp.open();
       return;
     }
   const res = await hundiAPI.create({
