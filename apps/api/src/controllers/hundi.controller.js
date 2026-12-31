@@ -33,6 +33,17 @@ async function createHundi(req, res, next) {
       return res.status(404).json({ success: false, message: "User not synced yet" });
     }
 
+    const existingCount = await prisma.hundi.count({
+      where: { userId: req.user.id },
+    });
+
+    if (existingCount >= 6) {
+      return res.status(400).json({
+        success: false,
+        message: "Maximum 6 Hundis limit reached.",
+      });
+    }
+
     const parsed = createHundiSchema.parse(req.body);
     const maturityDate = new Date();
     maturityDate.setMonth(maturityDate.getMonth() + parsed.lockMonths);
@@ -77,7 +88,7 @@ async function startBreakGlass(req, res, next) {
       where: { id: hundi.id },
       data: {
         status: "COOLING_OFF",
-        breakGlassStartedAt: new Date(), // 72-hour cooling-off timer starts now
+        breakGlassStartedAt: new Date(),
       },
     });
 
