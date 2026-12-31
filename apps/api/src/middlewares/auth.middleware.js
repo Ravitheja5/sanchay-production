@@ -1,4 +1,4 @@
-﻿const admin = require("../config/firebase");
+﻿const { adminAuth } = require("../config/firebase");
 const prisma = require("../config/db");
 
 async function requireAuth(req, res, next) {
@@ -9,14 +9,14 @@ async function requireAuth(req, res, next) {
     }
 
     const token = authHeader.split(" ")[1];
-    if (!admin?.apps?.length) {
+    if (!adminAuth) {
       return res.status(503).json({
         success: false,
         message: "Firebase Admin is not configured on the server",
       });
     }
 
-    const decoded = await admin.auth().verifyIdToken(token);
+    const decoded = await adminAuth.verifyIdToken(token);
     req.firebaseUser = decoded;
 
     // Attach DB user if already synced
