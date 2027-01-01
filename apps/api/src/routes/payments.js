@@ -17,10 +17,13 @@ const razorpay = new Razorpay({
 
 // Server-side source of truth for pricing (in paise)
 const PRICE_MAP_PAISE = {
-  6: 49900,    // Rs. 499
-  24: 149900,  // Rs. 1,499
-  36: 199900,  // Rs. 1,999
-  72: 299900,  // Rs. 2,999
+  6: 19900,    // Rs. 199
+  12: 29900,   // Rs. 299
+  24: 49900,   // Rs. 499
+  36: 69900,   // Rs. 699
+  48: 84900,   // Rs. 849
+  60: 99900,   // Rs. 999
+  72: 109900,  // Rs. 1,099
 };
 
 // Keep existing SuperProfile webhook intact (bug fixed: lockMonths declared before use)
@@ -137,7 +140,6 @@ router.post("/verify", async (req, res) => {
       razorpay_signature,
       email,
       title,
-      lockMonths = 6,
     } = req.body;
 
     if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature || !email) {
@@ -174,11 +176,17 @@ router.post("/verify", async (req, res) => {
       return res.status(400).json({ success: false, message: "Maximum 6 Hundis limit reached" });
     }
 
+    // The plan comes from the paid Razorpay order, never from the browser
+    const order = await razorpay.orders.fetch(razorpay_order_id);
+    const months = Number(order.notes && order.notes.lockMonths);
+    if (!PRICE_MAP_PAISE[months]) {
+      return res.status(400).json({ success: false, message: "Invalid plan on payment order" });
+    }
+
     // Mark user as paid
     await supabase.from("User").update({ isPaid: true }).eq("id", user.id);
 
-    const months = PRICE_MAP_PAISE[Number(lockMonths)] ? Number(lockMonths) : 6;
-    const durationLabel = months === 6 ? "6 Months" : `${months / 12} Years`;
+    const durationLabel = months === 6 ? "6 Months" : months === 12 ? "1 Year" : `${months / 12} Years`;
     const defaultName = count === 0 ? `${durationLabel} Hundi` : `${durationLabel} Hundi ${count + 1}`;
     const finalTitle = (title && title.trim().length >= 2) ? title.trim() : defaultName;
 

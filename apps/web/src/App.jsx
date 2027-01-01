@@ -250,8 +250,8 @@ const isHost = userEmail && userEmail.toLowerCase() === HOST_EMAIL;
   };
 
   const getHundiPrice = (months) => {
-    const priceMap = { 6: 499, 24: 1499, 36: 1999, 72: 2999 };
-    return priceMap[months] || 499;
+    const priceMap = { 6: 199, 12: 299, 24: 499, 36: 699, 48: 849, 60: 999, 72: 1099 };
+    return priceMap[months] || 199;
   };
   const nextHundiPrice = getHundiPrice(setupLockMonths);
 
@@ -380,7 +380,7 @@ const isHost = userEmail && userEmail.toLowerCase() === HOST_EMAIL;
 
   const applyNewGoal = async () => {
     if (isAtMaxHundis) return;
-    const durationLabel = setupLockMonths === 6 ? "6 Months" : `${setupLockMonths / 12} Years`;
+    const durationLabel = setupLockMonths === 6 ? "6 Months" : setupLockMonths === 12 ? "1 Year" : `${setupLockMonths / 12} Years`;
     const sameDurationCount = hundis.filter((h) => Number(h.lockMonths) === Number(setupLockMonths)).length;
     const defaultName = sameDurationCount === 0 ? `${durationLabel} Hundi` : `${durationLabel} Hundi ${sameDurationCount + 1}`;
     const cleaned = setupGoalName.trim() || defaultName;
@@ -532,8 +532,12 @@ const isHost = userEmail && userEmail.toLowerCase() === HOST_EMAIL;
     : 0;
 
   const lockOptions = [
-    { label: '6 Mo', months: 6 },    { label: '2 Yr', months: 24 },
+    { label: '6 Mo', months: 6 },
+    { label: '1 Yr', months: 12 },
+    { label: '2 Yr', months: 24 },
     { label: '3 Yr', months: 36 },
+    { label: '4 Yr', months: 48 },
+    { label: '5 Yr', months: 60 },
     { label: '6 Yr', months: 72 },
   ];
 
@@ -867,7 +871,7 @@ const isHost = userEmail && userEmail.toLowerCase() === HOST_EMAIL;
 
                     <div className="space-y-2">
                       <label className="text-xs font-semibold text-[#0F172A]">Lock Period</label>
-                      <div className="grid grid-cols-5 gap-1.5">
+                      <div className="grid grid-cols-4 gap-1.5">
                         {lockOptions.map((opt) => (
                           <button
                             key={opt.months}
@@ -885,7 +889,7 @@ const isHost = userEmail && userEmail.toLowerCase() === HOST_EMAIL;
                     </div>
 
                     <div className="bg-[#EFF6FF] border border-[#BFDBFE] rounded-2xl p-3.5 text-[11px] leading-relaxed text-[#1E3A8A]">
-                      <strong className="text-[#1D4ED8]">Founding Offer:</strong> One-time pass pricing scales with lock duration (6 Mo: ₹499 • 2 Yr: ₹1,499 • 3 Yr: ₹1,999 • 6 Yr: ₹2,999). Max {MAX_HUNDIS} Hundis, no AutoPay.
+                      <strong className="text-[#1D4ED8]">Founding Offer:</strong> One-time pass pricing scales with lock duration (6 Mo: ₹199 • 1 Yr: ₹299 • 2 Yr: ₹499 • 3 Yr: ₹699 • 4 Yr: ₹849 • 5 Yr: ₹999 • 6 Yr: ₹1,099). Max {MAX_HUNDIS} Hundis, no AutoPay.
                     </div>
                   </div>
 
