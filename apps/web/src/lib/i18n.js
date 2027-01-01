@@ -78,6 +78,7 @@ help: ["Help and support", "సహాయం", "मदद और सहायत�
 terms: ["Terms", "నియమాలు", "शर्तें"],
 privacy: ["Privacy", "ప్రైవసీ", "प्राइवेसी"],
 refunds: ["Refunds", "రీఫండ్", "रिफंड"],
+shipping: ["Shipping", "డెలివరీ", "डिलीवरी"],
 pricing: ["Pricing", "ధరలు", "कीमत"],
 contact: ["Contact", "సంప్రదించండి", "संपर्क"],
 logout: ["Log out", "లాగ్ అవుట్", "लॉग आउट"],
