@@ -29,7 +29,6 @@ import {
 export default function App() {
 const MAX_HUNDIS = 6;
 const HOST_EMAIL = (import.meta.env.VITE_HOST_EMAIL || 'ravitejagoud96036@gmail.com').toLowerCase();
-const SUPERPROFILE_URL = import.meta.env.VITE_SUPERPROFILE_PAYMENT_URL || '';
 const TEST_UPI_ID = import.meta.env.VITE_TEST_UPI_ID || '';
 
   const formatExactDateTime = (dateInput = new Date()) => {
