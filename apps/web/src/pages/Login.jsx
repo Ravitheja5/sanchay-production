@@ -26,6 +26,7 @@ export default function Login({ t, lang, setLang, dark, setDark, busy, onSignIn 
       <p className="muted center small">{t("noMoney")}</p>
       <p className="muted center small">{t("agree")}</p>
       <p className="links center">
+        <a href="/pricing.html">{t("pricing")}</a>
         <a href="/terms.html">{t("terms")}</a><a href="/privacy.html">{t("privacy")}</a>
         <a href="/refund.html">{t("refunds")}</a><a href="/contact.html">{t("contact")}</a>
       </p>
