@@ -1,6 +1,7 @@
 import React from "react";
 import { PageHead } from "../components/ui.jsx";
 import { rupees } from "../lib/hundi.js";
+import { localeOf } from "../lib/i18n.js";
 
 export default function ProgressPage({ t, lang, hundis }) {
   const all = hundis.flatMap((h) => h.deposits);
@@ -12,7 +13,7 @@ export default function ProgressPage({ t, lang, hundis }) {
       const c = new Date(x.createdAt);
       return c.getMonth() === d.getMonth() && c.getFullYear() === d.getFullYear();
     }).length;
-    return { label: d.toLocaleDateString(lang === "te" ? "te-IN" : "en-IN", { month: "short" }), count };
+    return { label: d.toLocaleDateString(localeOf(lang), { month: "short" }), count };
   });
   const max = Math.max(1, ...months.map((m) => m.count));
   const matured = hundis.filter((h) => h.matured);

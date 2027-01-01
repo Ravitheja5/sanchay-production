@@ -1,12 +1,15 @@
 import React from "react";
 import { CheckCircle2, Moon, Sun } from "lucide-react";
 import { Pot } from "../components/ui.jsx";
+import { LANGUAGES } from "../lib/i18n.js";
 
 export default function Login({ t, lang, setLang, dark, setDark, busy, onSignIn }) {
   return (
     <main className="login page">
       <div className="row end">
-        <button className="chip" onClick={() => setLang(lang === "te" ? "en" : "te")}>{lang === "te" ? "English" : "తెలుగు"}</button>
+        {LANGUAGES.map((l) => (
+          <button key={l.code} className={`chip ${lang === l.code ? "on" : ""}`} aria-pressed={lang === l.code} onClick={() => setLang(l.code)}>{l.label}</button>
+        ))}
         <button className="chip" onClick={() => setDark(!dark)} aria-label={t("darkMode")}>{dark ? <Sun size={22} /> : <Moon size={22} />}</button>
       </div>
       <div className="center stack">

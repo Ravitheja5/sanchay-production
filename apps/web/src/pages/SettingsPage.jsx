@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { ChevronRight, LogOut, Trash2 } from "lucide-react";
 import { PageHead, Sheet } from "../components/ui.jsx";
+import { LANGUAGES } from "../lib/i18n.js";
 
 export default function SettingsPage({ t, lang, setLang, dark, setDark, name, email, photo, onName, onLogout, onDelete }) {
   const [value, setValue] = useState(name);
@@ -25,9 +26,10 @@ export default function SettingsPage({ t, lang, setLang, dark, setDark, name, em
           <button className={`switch ${dark ? "on" : ""}`} role="switch" aria-checked={dark} aria-label={t("darkMode")} onClick={() => setDark(!dark)}><i /></button>
         </div>
         <b>{t("language")}</b>
-        <div className="options two">
-          <button className={`option ${lang === "en" ? "on" : ""}`} onClick={() => setLang("en")}>English</button>
-          <button className={`option ${lang === "te" ? "on" : ""}`} onClick={() => setLang("te")}>తెలుగు</button>
+        <div className="options three">
+          {LANGUAGES.map((l) => (
+            <button key={l.code} className={`option ${lang === l.code ? "on" : ""}`} aria-pressed={lang === l.code} onClick={() => setLang(l.code)}>{l.label}</button>
+          ))}
         </div>
       </div>
       <div className="card">

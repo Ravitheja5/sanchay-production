@@ -1,3 +1,5 @@
+import { localeOf } from "./i18n.js";
+
 export const MAX_HUNDIS = 6;
 export const PLANS = [
   { months: 6, price: 199 },
@@ -13,7 +15,7 @@ export const COOLING_MS = 72 * 3600 * 1000;
 export const rupees = (n) => `₹${Number(n || 0).toLocaleString("en-IN")}`;
 
 export const formatDate = (d, lang) =>
-  new Date(d).toLocaleDateString(lang === "te" ? "te-IN" : "en-IN", {
+  new Date(d).toLocaleDateString(localeOf(lang), {
     day: "2-digit",
     month: "short",
     year: "numeric",
