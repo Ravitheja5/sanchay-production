@@ -34,7 +34,7 @@ export default function SettingsPage({ t, lang, setLang, dark, setDark, name, em
       </div>
       <div className="card">
         <ul className="list">
-          {[["terms", "/terms.html"], ["privacy", "/privacy.html"], ["refunds", "/refund.html"], ["contact", "/contact.html"], ["help", "mailto:support@sanchays.com"]].map(([k, href]) => (
+          {[["pricing", "/pricing.html"], ["shipping", "/shipping.html"], ["terms", "/terms.html"], ["privacy", "/privacy.html"], ["refunds", "/refund.html"], ["contact", "/contact.html"], ["help", "mailto:support@sanchays.com"]].map(([k, href]) => (
             <li key={k}><a className="menu" href={href}>{t(k)} <ChevronRight size={24} /></a></li>
           ))}
         </ul>
