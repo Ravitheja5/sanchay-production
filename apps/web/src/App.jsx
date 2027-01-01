@@ -1,7 +1,7 @@
 ﻿import React, { useState, useEffect, useCallback } from 'react';
 import { signInWithPopup, onAuthStateChanged, signOut } from 'firebase/auth';
 import { auth, googleProvider } from './services/firebase';
-import { authAPI, userAPI, hundiAPI, txAPI } from './services/api';
+import api, { authAPI, userAPI, hundiAPI, txAPI } from './services/api';
 import {
   ShieldCheck,
   Clock,
@@ -389,17 +389,10 @@ const isHost = userEmail && userEmail.toLowerCase() === HOST_EMAIL;
     }
     try {
     if (!isHost) {
-      const apiBase = import.meta.env.VITE_API_URL || "https://sanchay-api-9vfn.onrender.com/api/v1";
-      const orderRes = await fetch(`${apiBase}/payments/create-order`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ lockMonths: setupLockMonths }),
+      const { data: orderData } = await api.post("/payments/create-order", {
+        lockMonths: setupLockMonths,
+        title: cleaned,
       });
-      const orderData = await orderRes.json();
-      if (!orderData.success) {
-        triggerToast(orderData.message || "Could not start payment");
-        return;
-      }
 
       const options = {
         key: orderData.key_id || import.meta.env.VITE_RAZORPAY_KEY_ID,
@@ -412,23 +405,11 @@ const isHost = userEmail && userEmail.toLowerCase() === HOST_EMAIL;
         theme: { color: "#0F172A" },
         handler: async function (response) {
           try {
-            const verifyRes = await fetch(`${apiBase}/payments/verify`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                razorpay_order_id: response.razorpay_order_id,
-                razorpay_payment_id: response.razorpay_payment_id,
-                razorpay_signature: response.razorpay_signature,
-                email: userEmail,
-                title: cleaned,
-                lockMonths: setupLockMonths,
-              }),
+            const { data: verifyData } = await api.post("/payments/verify", {
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
             });
-            const verifyData = await verifyRes.json();
-            if (!verifyData.success) {
-              triggerToast(verifyData.message || "Payment verification failed");
-              return;
-            }
             const newHundi = normalizeHundi(verifyData.hundi);
             setHundis((prev) => [...prev, newHundi]);
             setActiveHundiId(newHundi.id);
@@ -436,7 +417,7 @@ const isHost = userEmail && userEmail.toLowerCase() === HOST_EMAIL;
             setActiveTab("home");
             triggerToast(`"${newHundi.title || cleaned}" unlocked & sealed!`);
           } catch (verifyErr) {
-            triggerToast("Verification error. Contact support.");
+            triggerToast(verifyErr.response?.data?.message || "Verification error. Contact support.");
           }
         },
       };

@@ -16,7 +16,7 @@ app.use(
     credentials: true,
   })
 );
-app.use(express.json({ limit: "2mb" }));
+app.use(express.json({ limit: "2mb", verify: (req, _res, buf) => { req.rawBody = buf; } }));
 app.use(morgan(env.nodeEnv === "development" ? "dev" : "combined"));
 
 // Health check

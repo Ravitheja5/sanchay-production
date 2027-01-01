@@ -32,10 +32,13 @@ async function createHundi(req, res, next) {
     if (!req.user) {
       return res.status(404).json({ success: false, message: "User not synced yet" });
     }
-    if (!req.user.isPaid) {
+    // Buyers get Hundis only through payment. Only the host can create one free.
+    const hostEmail = (process.env.HOST_EMAIL || "").toLowerCase();
+    const { email, email_verified } = req.firebaseUser;
+    if (!hostEmail || !email_verified || (email || "").toLowerCase() !== hostEmail) {
       return res.status(402).json({
         success: false,
-        message: "Active subscription pass required to create a Hundi.",
+        message: "Payment required to create a Hundi.",
       });
     }
 

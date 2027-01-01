@@ -81,3 +81,14 @@ enum TransactionType {
   DEPOSIT
   WITHDRAWAL
 }
+
+model Payment {
+  id         String   @id @default(cuid())
+  orderId    String   @unique
+  paymentId  String   @unique
+  userId     String
+  lockMonths Int
+  amount     Int
+  hundiId    String?
+  createdAt  DateTime @default(now())
+}
