@@ -124,6 +124,10 @@ async function cancelBreakGlass(req, res, next) {
       return res.status(404).json({ success: false, message: "Hundi not found" });
     }
 
+    if (hundi.status !== "COOLING_OFF") {
+      return res.status(400).json({ success: false, message: "This Hundi is not cooling off" });
+    }
+
     const updated = await prisma.hundi.update({
       where: { id: hundi.id },
       data: {
