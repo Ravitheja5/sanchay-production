@@ -596,7 +596,7 @@ const isHost = userEmail && userEmail.toLowerCase() === HOST_EMAIL;
                   <span>{authLoading ? 'Signing in...' : 'Continue with Google'}</span>
                 </button>
                 <p className="text-center text-[10px] text-[#94A3B8]">
-                  By continuing, you agree to Sanchay&apos;s Terms &amp; Privacy Policy.
+                  By continuing, you agree to our Terms and Privacy Policy.<br /><a href="/terms.html" className="underline">Terms</a> · <a href="/privacy.html" className="underline">Privacy</a> · <a href="/refund.html" className="underline">Refunds</a> · <a href="/contact.html" className="underline">Contact</a>
                 </p>
               </div>
             </div>
@@ -1120,7 +1120,7 @@ const isHost = userEmail && userEmail.toLowerCase() === HOST_EMAIL;
                   <div className="bg-[#EFF6FF] border border-[#BFDBFE] rounded-2xl p-3.5 text-[11px] leading-relaxed text-[#1E3A8A] space-y-1">
                     <p className="font-bold text-[#1D4ED8]">Risk &amp; Regulatory Disclosure</p>
                     <p>
-                      Sanchay is a habit-building interface and holds ₹0 of user funds. Investments are in liquid mutual funds in the user&apos;s own name via regulated partners. Not a bank deposit; returns are not guaranteed.
+                      Sanchay is a habit-building interface and holds ₹0 of user funds. It is a tracking app and does not receive or invest your money.
                     </p>
                   </div>
 
@@ -1195,8 +1195,8 @@ const isHost = userEmail && userEmail.toLowerCase() === HOST_EMAIL;
                 </button>
               </div>
               <div className="bg-[#FAF9F6] border border-[#EAEAEA] rounded-2xl p-4 text-xs leading-relaxed text-[#4B5563] space-y-2">
-                <p>Your money is invested in a <strong>liquid mutual fund in your own name</strong>.</p>
-                <p>This is <strong>not a bank deposit</strong>. Returns are not guaranteed, and value may fluctuate. You can also withdraw funds outside Sanchay.</p>
+                <p>Sanchay <strong>only records this entry</strong>. It does not receive or invest your money.</p>
+                <p>This is <strong>not a bank deposit</strong> or an investment.</p>
               </div>
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
@@ -1301,7 +1301,7 @@ const isHost = userEmail && userEmail.toLowerCase() === HOST_EMAIL;
                 <button onClick={() => setShowBankModal(false)} className="p-1 text-[#6B7280]"><X className="w-5 h-5" /></button>
               </div>
               <p className="text-[11px] text-[#6B7280] leading-relaxed">
-                After maturity, funds are settled directly to this verified bank account by the regulated partner.
+                Sanchay does not send money to or from this bank account.
               </p>
               <div className="space-y-3">
                 <input type="text" value={bankHolderInput} onChange={(e) => setBankHolderInput(e.target.value)} placeholder="Account Holder Name" className="w-full bg-[#FAF9F6] border border-[#EAEAEA] rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:border-[#143D30]" />
@@ -1340,12 +1340,12 @@ const isHost = userEmail && userEmail.toLowerCase() === HOST_EMAIL;
                 <button type="button" onClick={() => setShowDeleteModal(false)} className="p-1 text-[#64748B]"><X className="w-5 h-5" /></button>
               </div>
               <div className="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-[11px] text-amber-900 leading-relaxed space-y-2">
-                <p><strong>English:</strong> If you have active Hundis, please withdraw them to your bank account <strong>through Sanchay first</strong> before deleting your account.</p>
-                <p className="border-t border-amber-200/70 pt-1.5"><strong>తెలుగు:</strong> మీకు Active Hundis ఉంటే, అకౌంట్ డిలీట్ చేసే ముందు దయచేసి <strong>Sanchay ద్వారానే మీ బ్యాంక్ అకౌంట్‌కు విత్‌డ్రా</strong> చేసుకోండి.</p>
-                <p className="border-t border-amber-200/70 pt-1.5"><strong>हिन्दी:</strong> यदि आपके पास सक्रिय Hundis हैं, तो खाता हटाने से पहले कृपया उन्हें <strong>Sanchay के माध्यम से अपने बैंक खाते में निकाल लें</strong>।</p>
+                <p><strong>English:</strong> Deleting your account removes your Hundis and records in Sanchay. Your bank or fund accounts are not affected.</p>
+                <p className="border-t border-amber-200/70 pt-1.5"><strong>తెలుగు:</strong> అకౌంట్ డిలీట్ చేస్తే Sanchay లోని మీ Hundis, రికార్డులు తొలగిపోతాయి. మీ బ్యాంక్ లేదా ఫండ్ ఖాతాలపై ప్రభావం ఉండదు.</p>
+                <p className="border-t border-amber-200/70 pt-1.5"><strong>हिन्दी:</strong> खाता हटाने पर Sanchay में आपकी Hundis और रिकॉर्ड हट जाएंगे। आपके बैंक या फंड खातों पर कोई असर नहीं होगा।</p>
               </div>
               <p className="text-[11px] text-[#475569] leading-relaxed">
-                This will permanently remove your Sanchay profile, streaks, and notes within 7 days. Any investments held in your own name with the regulated partner remain safe—you can email <strong>support@sanchays.com</strong> anytime for guidance.
+                This will permanently remove your Sanchay profile, streaks, and notes within 7 days. Money in your own bank or fund accounts is not affected. You can email <strong>support@sanchays.com</strong> anytime for guidance.
               </p>
               <div className="flex gap-2.5">
                 <button type="button" onClick={() => setShowDeleteModal(false)} className="flex-1 bg-[#F1F5F9] text-[#0F172A] font-semibold py-3 rounded-2xl text-xs">Cancel</button>
@@ -1394,9 +1394,9 @@ const isHost = userEmail && userEmail.toLowerCase() === HOST_EMAIL;
                 )}
                 {activeInfoModal === 'terms' && (
                   <>
-                    <p><strong className="text-[#0F172A]">1. Nature of Service:</strong> Sanchay is a habit-building interface and holds ₹0 of user funds. Investments are held in your own name in liquid mutual funds via regulated partners.</p>
+                    <p><strong className="text-[#0F172A]">1. Nature of Service:</strong> Sanchay is a habit-building interface and holds ₹0 of user funds. It does not receive or invest your money. <a href="/terms.html" className="underline">Read the full Terms</a>.</p>
                     <p><strong className="text-[#0F172A]">2. Manual Deposits Only:</strong> No AutoPay or UPI mandates.</p>
-                    <p><strong className="text-[#0F172A]">3. Risk Disclosure:</strong> Mutual fund investments are subject to market risks; returns are not guaranteed.</p>
+                    <p><strong className="text-[#0F172A]">3. Refunds:</strong> The app fee is not refundable, except for payment errors. <a href="/refund.html" className="underline">Refund Policy</a>.</p>
                   </>
                 )}
                 {activeInfoModal === 'help' && (

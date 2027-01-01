@@ -92,7 +92,7 @@ async function deleteAccount(req, res, next) {
         success: false,
         code: "ACTIVE_HUNDIS_EXIST",
         message:
-          "Please withdraw your active Hundis through Sanchay first before deleting your account. If you need help, contact support@sanchays.com.",
+          "You still have active Hundis. To delete your account, contact support@sanchays.com.",
       });
     }
 
