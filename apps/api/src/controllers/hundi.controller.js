@@ -146,4 +146,26 @@ async function cancelBreakGlass(req, res, next) {
   }
 }
 
-module.exports = { listHundis, createHundi, startBreakGlass, cancelBreakGlass };
+async function renameHundi(req, res, next) {
+  try {
+    if (!req.user) {
+      return res.status(404).json({ success: false, message: "User not synced yet" });
+    }
+    const title = typeof req.body?.title === "string" ? req.body.title.trim() : "";
+    if (title.length < 2 || title.length > 60) {
+      return res.status(400).json({ success: false, message: "Name must be 2 to 60 characters" });
+    }
+    const hundi = await prisma.hundi.findFirst({
+      where: { id: req.params.id, userId: req.user.id },
+    });
+    if (!hundi) {
+      return res.status(404).json({ success: false, message: "Hundi not found" });
+    }
+    const updated = await prisma.hundi.update({ where: { id: hundi.id }, data: { title } });
+    res.status(200).json({ success: true, data: updated });
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = { renameHundi, listHundis, createHundi, startBreakGlass, cancelBreakGlass };

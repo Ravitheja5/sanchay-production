@@ -1,9 +1,11 @@
 import React from "react";
 import { PageHead } from "../components/ui.jsx";
-import { rupees } from "../lib/hundi.js";
+import { rupees, streakOf } from "../lib/hundi.js";
 import { localeOf } from "../lib/i18n.js";
 
-export default function ProgressPage({ t, lang, hundis }) {
+export default function ProgressPage({ t, lang, go, hundis: every, selected }) {
+  // One Hundi when selected from the tabs, otherwise all of them together
+  const hundis = selected ? [selected] : every;
   const all = hundis.flatMap((h) => h.deposits);
   const months = Array.from({ length: 6 }, (_, i) => {
     const d = new Date();
@@ -16,12 +18,28 @@ export default function ProgressPage({ t, lang, hundis }) {
     return { label: d.toLocaleDateString(localeOf(lang), { month: "short" }), count };
   });
   const max = Math.max(1, ...months.map((m) => m.count));
-  const matured = hundis.filter((h) => h.matured);
+  const matured = hundis.filter((h) => h.matured && h.deposits.every((d) => d.amount != null));
   const sums = matured.map((h) => ({ title: h.title, sum: h.deposits.reduce((s, d) => s + d.amount, 0) }));
   const top = Math.max(1, ...sums.map((s) => s.sum));
   return (
     <>
       <PageHead t={t} title={t("progress")} sub={t("sealedNote")} />
+      {every.length > 0 && (
+        <div className="tabs">
+          <button className={`chip ${selected ? "" : "on"}`} aria-pressed={!selected} onClick={() => go("progress")}>{t("all")}</button>
+          {every.map((h) => (
+            <button key={h.id} className={`chip ${selected?.id === h.id ? "on" : ""}`} aria-pressed={selected?.id === h.id} onClick={() => go("progress", h.id)}>{h.title}</button>
+          ))}
+        </div>
+      )}
+      {selected && (
+        <div className="stats">
+          <div className="card stat"><b>{streakOf(all)}</b><span>{t("streak")}</span></div>
+          <div className="card stat"><b>{all.length}</b><span>{t("savings")}</span></div>
+          <div className="card stat"><b>{selected.daysLeft}</b><span>{t("daysLeft")}</span></div>
+          <div className="card stat"><b>{selected.progress}%</b><span>{t("timeDone")}</span></div>
+        </div>
+      )}
       <div className="card">
         <h2>{t("perMonth")}</h2>
         <div className="columns">

@@ -6,6 +6,7 @@ router.use(requireAuth);
 
 router.get("/", hundiController.listHundis);
 router.post("/", hundiController.createHundi);
+router.patch("/:id", hundiController.renameHundi);
 router.post("/:id/break-glass", hundiController.startBreakGlass);
 router.post("/:id/cancel-break-glass", hundiController.cancelBreakGlass);
 

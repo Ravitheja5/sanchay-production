@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { Home, Plus, BarChart3, Settings, ArrowLeft } from "lucide-react";
+import { createPortal } from "react-dom";
+import { Home, Plus, BarChart3, Settings, ArrowLeft, User } from "lucide-react";
 
 // The matti hundi: fills up with the share of lock time completed
 export function Pot({ fill = 0, size = 120, coin = false, sealed = true }) {
@@ -39,13 +40,15 @@ export function Sheet({ title, onClose, children }) {
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, [onClose]);
-  return (
+  // Rendered on <body>: the animated page would otherwise trap position: fixed
+  return createPortal(
     <div className="overlay" onClick={onClose}>
       <div className="sheet" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}>
         <h2>{title}</h2>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 
@@ -54,6 +57,7 @@ export function Nav({ page, go, t }) {
     ["home", Home, "home"],
     ["progress", BarChart3, "progress"],
     ["new", Plus, "new"],
+    ["profile", User, "profile"],
     ["settings", Settings, "settings"],
   ];
   const current = page === "hundi" ? "home" : page;

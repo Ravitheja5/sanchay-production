@@ -41,7 +41,7 @@ export function streakOf(deposits, now = Date.now()) {
 export function toHundi(raw, txs = [], now = Date.now()) {
   const deposits = txs
     .filter((t) => t.hundiId === raw.id)
-    .map((t) => ({ id: t.id, amount: Number(t.amount || 0), note: t.note || "", createdAt: t.createdAt }))
+    .map((t) => ({ id: t.id, amount: t.amount == null ? null : Number(t.amount), note: t.note || "", createdAt: t.createdAt }))
     .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
   const created = new Date(raw.createdAt || now).getTime();
   const matures = new Date(raw.maturityDate).getTime();

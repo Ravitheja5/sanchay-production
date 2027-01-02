@@ -29,6 +29,7 @@ export const userAPI = {
 export const hundiAPI = {
   list: () => api.get("/hundis"),
   create: (data) => api.post("/hundis", data),
+  rename: (id, title) => api.patch(`/hundis/${id}`, { title }),
   startBreakGlass: (id) => api.post(`/hundis/${id}/break-glass`),
   cancelBreakGlass: (id) => api.post(`/hundis/${id}/cancel-break-glass`),
 };

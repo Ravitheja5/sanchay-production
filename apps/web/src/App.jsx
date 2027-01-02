@@ -9,6 +9,7 @@ import HundiPage from "./pages/HundiPage.jsx";
 import NewPage from "./pages/NewPage.jsx";
 import ProgressPage from "./pages/ProgressPage.jsx";
 import SettingsPage from "./pages/SettingsPage.jsx";
+import ProfilePage from "./pages/ProfilePage.jsx";
 import { toHundi, unwrap } from "./lib/hundi.js";
 import { translator } from "./lib/i18n.js";
 
@@ -23,7 +24,7 @@ function store(key, value) {
 // The address bar holds the page, so the phone's back button works
 function readRoute() {
   const [page, id] = window.location.hash.replace(/^#\/?/, "").split("/");
-  return { page: ["home", "hundi", "new", "progress", "settings"].includes(page) ? page : "home", id };
+  return { page: ["home", "hundi", "new", "progress", "profile", "settings"].includes(page) ? page : "home", id };
 }
 
 export default function App() {
@@ -152,7 +153,7 @@ export default function App() {
     try {
       const tx = unwrap(await txAPI.deposit({ hundiId, amount, note: note || undefined }));
       setHundis((prev) => prev.map((h) => (h.id === hundiId
-        ? { ...h, deposits: [{ id: tx.id, amount, note, createdAt: tx.createdAt }, ...h.deposits] }
+        ? { ...h, deposits: [{ id: tx.id, amount: tx.amount == null ? null : Number(tx.amount), note, createdAt: tx.createdAt }, ...h.deposits] }
         : h)));
       setCoinKey((k) => k + 1);
       say(t("saved"));
@@ -170,6 +171,18 @@ export default function App() {
       setHundis((prev) => prev.map((h) => (h.id === id ? { ...h, coolingEndsAt: ends } : h)));
     } catch (err) {
       fail(err);
+    }
+  };
+
+  const rename = async (id, title) => {
+    try {
+      await hundiAPI.rename(id, title);
+      setHundis((prev) => prev.map((h) => (h.id === id ? { ...h, title } : h)));
+      say(t("save") + " ✓");
+      return true;
+    } catch (err) {
+      fail(err);
+      return false;
     }
   };
 
@@ -196,7 +209,7 @@ export default function App() {
   const hundi = hundis.find((h) => h.id === route.id);
   let content;
   if (route.page === "settings") {
-    content = <SettingsPage {...shared} setLang={setLang} dark={dark} setDark={setDark} name={name} email={user?.email} photo={user?.photoURL} onName={saveName} onLogout={logout} onDelete={deleteAccount} key={name} />;
+    content = <SettingsPage {...shared} setLang={setLang} dark={dark} setDark={setDark} onLogout={logout} onDelete={deleteAccount} />;
   } else if (status === "loading") {
     content = <div className="loading"><div className="spinner" />{t("loading")}</div>;
   } else if (status === "error") {
@@ -204,9 +217,11 @@ export default function App() {
   } else if (route.page === "new") {
     content = <NewPage {...shared} count={hundis.length} isHost={isHost} onCreate={create} />;
   } else if (route.page === "progress") {
-    content = <ProgressPage {...shared} hundis={hundis} />;
+    content = <ProgressPage {...shared} hundis={hundis} selected={hundi} />;
+  } else if (route.page === "profile") {
+    content = <ProfilePage {...shared} key={name} name={name} email={user?.email} photo={user?.photoURL} hundis={hundis} onName={saveName} />;
   } else if (route.page === "hundi" && hundi) {
-    content = <HundiPage {...shared} key={hundi.id} hundi={hundi} isHost={isHost} onSave={saveDeposit} onBreak={breakGlass} coinKey={coinKey} />;
+    content = <HundiPage {...shared} key={hundi.id} hundi={hundi} isHost={isHost} onSave={saveDeposit} onBreak={breakGlass} onRename={rename} coinKey={coinKey} />;
   } else {
     content = <HomePage {...shared} name={name} hundis={hundis} />;
   }

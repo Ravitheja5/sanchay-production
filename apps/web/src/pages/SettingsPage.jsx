@@ -3,23 +3,12 @@ import { ChevronRight, LogOut, Trash2 } from "lucide-react";
 import { PageHead, Sheet } from "../components/ui.jsx";
 import { LANGUAGES } from "../lib/i18n.js";
 
-export default function SettingsPage({ t, lang, setLang, dark, setDark, name, email, photo, onName, onLogout, onDelete }) {
-  const [value, setValue] = useState(name);
+export default function SettingsPage({ t, lang, setLang, dark, setDark, onLogout, onDelete }) {
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
   return (
     <>
       <PageHead t={t} title={t("settings")} />
-      <div className="card row">
-        {photo ? <img className="avatar" src={photo} alt="" referrerPolicy="no-referrer" /> : <span className="avatar">{name[0]}</span>}
-        <span className="grow"><b>{name}</b><span className="muted small">{email}</span></span>
-      </div>
-      <form className="card stack" onSubmit={(e) => { e.preventDefault(); onName(value); }}>
-        <label>{t("editName")}
-          <input className="input" value={value} maxLength={60} onChange={(e) => setValue(e.target.value)} />
-        </label>
-        <button className="btn" disabled={value.trim().length < 2 || value.trim() === name}>{t("save")}</button>
-      </form>
       <div className="card stack">
         <div className="row between">
           <b>{t("darkMode")}</b>
@@ -32,13 +21,14 @@ export default function SettingsPage({ t, lang, setLang, dark, setDark, name, em
           ))}
         </div>
       </div>
-      <div className="card">
+      <details className="card">
+        <summary>{t("policies")}</summary>
         <ul className="list">
           {[["pricing", "/pricing.html"], ["shipping", "/shipping.html"], ["terms", "/terms.html"], ["privacy", "/privacy.html"], ["refunds", "/refund.html"], ["contact", "/contact.html"], ["help", "mailto:support@sanchays.com"]].map(([k, href]) => (
             <li key={k}><a className="menu" href={href}>{t(k)} <ChevronRight size={24} /></a></li>
           ))}
         </ul>
-      </div>
+      </details>
       <p className="muted small">{t("noMoney")}</p>
       <button className="btn" onClick={onLogout}><LogOut size={24} /> {t("logout")}</button>
       <button className="btn danger" onClick={() => setAsking(true)}><Trash2 size={24} /> {t("delete")}</button>
